@@ -4,23 +4,11 @@ on:
     branches:
       - master
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
-  semantic-release:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      issues: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v3
-      - uses: codfish/semantic-release-action@v2
-        id: semantic
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    outputs:
-      release-version: ${{ steps.semantic.outputs.release-version }}
-      new-release-published: ${{ steps.semantic.outputs.new-release-published }}
- 
+  create-release:
+    permissions: {}
+    uses: flanksource/action-workflows/.github/workflows/create-release.yml@deae42f62bd50853f206635b574189e0b5f99124
+    secrets:
+      token: ${{ secrets.FLANKBOT }}
