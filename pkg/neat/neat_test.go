@@ -13,7 +13,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */
-package cmd
+package neat
 
 import (
 	"os"
@@ -73,6 +73,34 @@ func TestNeatMetadata(t *testing.T) {
 					"namespace": "testns",
 					"annotations": {
 						"my-annotation": "is here"
+					}
+				}
+			}`,
+		},
+		{
+			title: "kustomize and flux metadata",
+			data: `{
+				"metadata": {
+					"name": "myapp",
+					"annotations": {
+						"aws-annotation": "aws-annotation-value",
+						"config.kubernetes.io/origin": "path: file"
+					},
+					"labels": {
+						"app": "myapp",
+						"kustomize.toolkit.fluxcd.io/name": "k-name",
+						"kustomize.toolkit.fluxcd.io/namespace": "k-namespace"
+					}
+				}
+			}`,
+			expect: `{
+				"metadata": {
+					"name": "myapp",
+					"annotations": {
+						"aws-annotation": "aws-annotation-value"
+					},
+					"labels": {
+						"app": "myapp"
 					}
 				}
 			}`,
@@ -323,7 +351,7 @@ func TestNeatEmpty(t *testing.T) {
 }
 
 func TestNeat(t *testing.T) {
-	testsDir := "../test/fixtures"
+	testsDir := "../../test/fixtures"
 	testFiles, err := os.ReadDir(testsDir)
 	if err != nil {
 		t.Fatalf("can't list tests in: %s", testsDir)

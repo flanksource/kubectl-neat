@@ -10,7 +10,7 @@ import (
 	"github.com/tidwall/sjson"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
-	"k8s.io/client-go/kubernetes/scheme"
+	"k8s.io/apimachinery/pkg/runtime/serializer"
 )
 
 // NeatDefaults gets a json document representing a Kubernetes resource, and removes all fields with default values.
@@ -78,7 +78,7 @@ func init() {
 	myscheme = runtime.NewScheme()
 	RegisterDefaults(myscheme)
 	AddToScheme(myscheme)
-	decoder = scheme.Codecs.UniversalDeserializer()
+	decoder = serializer.NewCodecFactory(myscheme).UniversalDeserializer()
 }
 
 // isDefault determins if the observed 'value' of the 'path' (gjson path) to field  in 'objJSON' is a default value

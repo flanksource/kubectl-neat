@@ -16,15 +16,14 @@ limitations under the License.
 package cmd
 
 import (
-	"bytes"
 	"fmt"
 	"io/ioutil"
 	"os"
 	"os/exec"
-	"unicode"
 
-	"github.com/ghodss/yaml"
 	"github.com/spf13/cobra"
+
+	"github.com/flanksource/kubectl-neat/pkg/neat"
 )
 
 var outputFormat *string
@@ -70,7 +69,7 @@ kubectl neat -f ./my-pod.json --output yaml`,
 		if !cmd.Flag("output").Changed {
 			outFormat = "same"
 		}
-		out, err = NeatYAMLOrJSON(in, outFormat)
+		out, err = neat.NeatYAMLOrJSON(in, outFormat)
 		if err != nil {
 			return err
 		}
@@ -118,7 +117,7 @@ kubectl neat get -- svc -n default myservice --output json`,
 		if !cmd.Flag("output").Changed && kubeout == "json" {
 			outFormat = "json"
 		}
-		out, err = NeatYAMLOrJSON(kres, outFormat)
+		out, err = neat.NeatYAMLOrJSON(kres, outFormat)
 		if err != nil {
 			return err
 		}
@@ -141,36 +140,17 @@ var versionCmd = &cobra.Command{
 	},
 }
 
-func isJSON(s []byte) bool {
-	return bytes.HasPrefix(bytes.TrimLeftFunc(s, unicode.IsSpace), []byte{'{'})
+// NeatYAMLOrJSON is kept for backward compatibility.
+//
+// Deprecated: import github.com/flanksource/kubectl-neat/pkg/neat instead,
+// which does not link the CLI and its dependencies.
+func NeatYAMLOrJSON(in []byte, outputFormat string) ([]byte, error) {
+	return neat.NeatYAMLOrJSON(in, outputFormat)
 }
 
-// NeatYAMLOrJSON converts 'in' to json if needed, invokes neat, and converts back if needed according the the outputFormat argument: yaml/json/same
-func NeatYAMLOrJSON(in []byte, outputFormat string) (out []byte, err error) {
-	var injson, outjson string
-	itsYaml := !isJSON(in)
-	if itsYaml {
-		injsonbytes, err := yaml.YAMLToJSON(in)
-		if err != nil {
-			return nil, fmt.Errorf("error converting from yaml to json : %v", err)
-		}
-		injson = string(injsonbytes)
-	} else {
-		injson = string(in)
-	}
-
-	outjson, err = Neat(injson)
-	if err != nil {
-		return nil, fmt.Errorf("error neating : %v", err)
-	}
-
-	if outputFormat == "yaml" || (outputFormat == "same" && itsYaml) {
-		out, err = yaml.JSONToYAML([]byte(outjson))
-		if err != nil {
-			return nil, fmt.Errorf("error converting from json to yaml : %v", err)
-		}
-	} else {
-		out = []byte(outjson)
-	}
-	return
+// Neat is kept for backward compatibility.
+//
+// Deprecated: use neat.Neat from github.com/flanksource/kubectl-neat/pkg/neat.
+func Neat(in string) (string, error) {
+	return neat.Neat(in)
 }

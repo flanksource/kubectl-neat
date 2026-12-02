@@ -311,7 +311,7 @@ func TestNeatDefault(t *testing.T) {
 			}`,
 		},
 		{
-			title: "RestartPolicy with kustomize metadata",
+			title: "RestartPolicy with kustomize metadata is left to neatMetadata",
 			data: `{
 				"apiVersion": "v1",
 				"kind": "Pod",
@@ -345,10 +345,13 @@ func TestNeatDefault(t *testing.T) {
 					"name": "myapp",
 					"namespace": "default",
                     "annotations": {
-                        "aws-annotation": "aws-annotation-value"
+                        "aws-annotation": "aws-annotation-value",
+                        "config.kubernetes.io/origin": "path: file"
                     },
                     "labels": {
-                        "app": "myapp"
+                        "app": "myapp",
+                        "kustomize.toolkit.fluxcd.io/name": "k-name",
+                        "kustomize.toolkit.fluxcd.io/namespace": "k-namespace"
                     }
 				},
 				"spec": {

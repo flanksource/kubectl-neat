@@ -13,14 +13,19 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */
-package cmd
+// Package neat removes cluster-generated fields from Kubernetes manifests.
+// It has no CLI dependencies, so it can be imported as a library.
+package neat
 
 import (
+	"bytes"
 	"fmt"
 	"strings"
+	"unicode"
 
 	"github.com/flanksource/kubectl-neat/pkg/defaults"
 
+	"github.com/ghodss/yaml"
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/sjson"
 )
@@ -226,4 +231,38 @@ func isResultEmpty(j gjson.Result) bool {
 		return len(vt) == 0
 	}
 	return false
+}
+
+func isJSON(s []byte) bool {
+	return bytes.HasPrefix(bytes.TrimLeftFunc(s, unicode.IsSpace), []byte{'{'})
+}
+
+// NeatYAMLOrJSON converts 'in' to json if needed, invokes neat, and converts back if needed according the the outputFormat argument: yaml/json/same
+func NeatYAMLOrJSON(in []byte, outputFormat string) (out []byte, err error) {
+	var injson, outjson string
+	itsYaml := !isJSON(in)
+	if itsYaml {
+		injsonbytes, err := yaml.YAMLToJSON(in)
+		if err != nil {
+			return nil, fmt.Errorf("error converting from yaml to json : %v", err)
+		}
+		injson = string(injsonbytes)
+	} else {
+		injson = string(in)
+	}
+
+	outjson, err = Neat(injson)
+	if err != nil {
+		return nil, fmt.Errorf("error neating : %v", err)
+	}
+
+	if outputFormat == "yaml" || (outputFormat == "same" && itsYaml) {
+		out, err = yaml.JSONToYAML([]byte(outjson))
+		if err != nil {
+			return nil, fmt.Errorf("error converting from json to yaml : %v", err)
+		}
+	} else {
+		out = []byte(outjson)
+	}
+	return
 }
